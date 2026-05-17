@@ -25,7 +25,13 @@ export const EventProvider = ({ children }) => {
 
     const [events, setEvents] = useState(() => {
         const saved = localStorage.getItem('events');
-        const initial = saved ? JSON.parse(saved) : seedData.events;
+        let initial = seedData.events;
+        if (saved) {
+            const parsed = JSON.parse(saved);
+            if (parsed.length >= 5) {
+                initial = parsed;
+            }
+        }
         return initial.map(e => ({
             ...e,
             status: getDynamicStatus(e)

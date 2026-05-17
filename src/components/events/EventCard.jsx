@@ -8,8 +8,14 @@ export default function EventCard({ event }) {
 
     return (
         <div className="bg-[#16161f] border border-white/10 rounded-3xl overflow-hidden hover:border-violet-500 transition group">
-            <div className="h-48 bg-gradient-to-br from-violet-900 to-indigo-900 flex items-center justify-center text-6xl">
-                {event.emoji || '🎉'}
+            <div className="h-48 relative overflow-hidden">
+                {event.image ? (
+                    <img src={event.image} alt={event.title} className="w-full h-full object-cover group-hover:scale-105 transition duration-500" />
+                ) : (
+                    <div className="w-full h-full bg-gradient-to-br from-violet-900 to-indigo-900 flex items-center justify-center text-6xl">
+                        {event.emoji || '🎉'}
+                    </div>
+                )}
             </div>
             <div className="p-6">
                 <div className="flex justify-between items-start mb-3">
