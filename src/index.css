@@ -1,0 +1,8 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Optional: Extra styles */
+body {
+  font-family: 'Inter', system-ui, sans-serif;
+}
