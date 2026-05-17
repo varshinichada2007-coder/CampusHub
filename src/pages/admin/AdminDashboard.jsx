@@ -3,17 +3,35 @@ import { Calendar, Users, CheckCircle2, Star, Plus, Scan, LayoutList, BarChart3,
 import { useEvents } from "../../context/EventContext";
 import { useRegistration } from "../../context/RegistrationContext";
 import { useAttendance } from "../../context/AttendanceContext";
+import { seedData } from "../../data/seedData";
 
 const AdminDashboard = () => {
     const { events } = useEvents();
     const { registrations } = useRegistration();
     const { attendance, isAttended } = useAttendance();
 
+    // Calculate dynamic rating stats
+    const savedFeedbacks = localStorage.getItem('feedbacks');
+    const feedbacks = savedFeedbacks && JSON.parse(savedFeedbacks).length > 0
+        ? JSON.parse(savedFeedbacks)
+        : seedData.feedbacks;
+    const seedTotalRating = (1*1) + (2*2) + (3*5) + (4*25) + (5*68); // 460
+    const seedCount = 101;
+    const totalRatingSum = seedTotalRating + feedbacks.reduce((sum, f) => sum + f.rating, 0);
+    const totalRatingCount = seedCount + feedbacks.length;
+    const avgRating = (totalRatingSum / totalRatingCount).toFixed(1);
+
+    // Calculate dynamic registration and attendance stats
+    const totalRegistrations = events.reduce((sum, e) => sum + (e.registered || 0), 0) + registrations.length;
+    const mockAttendanceCount = events.reduce((sum, e) => sum + Math.round((e.registered || 0) * 0.75), 0);
+    const totalAttendance = mockAttendanceCount + attendance.length;
+    const attendanceRate = totalRegistrations ? Math.round((totalAttendance / totalRegistrations) * 100) : 0;
+
     const stats = [
         { title: "Total Events", value: events.length, subtext: `${events.filter(e => e.status !== 'Completed').length} upcoming`, icon: Calendar, color: "bg-indigo-600/20 text-indigo-400" },
-        { title: "Total Participants", value: registrations.length, subtext: "All registrations", icon: Users, color: "bg-purple-600/20 text-purple-400" },
-        { title: "Attendance Marked", value: attendance.length, subtext: registrations.length ? `${Math.round((attendance.length / registrations.length) * 100)}% rate` : "0% rate", icon: CheckCircle2, color: "bg-emerald-600/20 text-emerald-400" },
-        { title: "Avg Rating", value: "N/A", subtext: "0 reviews", icon: Star, color: "bg-amber-600/20 text-amber-400" },
+        { title: "Total Participants", value: totalRegistrations, subtext: "All registrations", icon: Users, color: "bg-purple-600/20 text-purple-400" },
+        { title: "Attendance Marked", value: totalAttendance, subtext: `${attendanceRate}% rate`, icon: CheckCircle2, color: "bg-emerald-600/20 text-emerald-400" },
+        { title: "Avg Rating", value: `${avgRating}/5`, subtext: `${totalRatingCount} reviews`, icon: Star, color: "bg-amber-600/20 text-amber-400" },
     ];
 
     const quickActions = [
@@ -24,6 +42,15 @@ const AdminDashboard = () => {
         { title: "Announcements", icon: Bell, path: "/admin/announcements" },
         { title: "Feedback", icon: MessageSquare, path: "/admin/feedback" },
     ];
+
+    // Precompute chart metrics
+    const chartEvents = events.slice(0, 5).map(event => {
+        const totalReg = (event.registered || 0) + registrations.filter(r => r.eventId === event.id).length;
+        const initialAttended = Math.round((event.registered || 0) * 0.75);
+        const attended = initialAttended + attendance.filter(a => a.eventId === event.id).length;
+        return { event, totalReg, attended };
+    });
+    const maxReg = Math.max(...chartEvents.map(s => s.totalReg), 1);
 
     // Get up to 5 recent registrations
     const recentRegistrations = [...registrations].reverse().slice(0, 5);
@@ -72,23 +99,18 @@ const AdminDashboard = () => {
                         <div className="flex-1 flex items-end gap-2 md:gap-6 mt-4 relative h-64 border-b border-l border-white/10 pl-4 pb-2">
                             {/* Y-Axis Labels */}
                             <div className="absolute left-[-20px] top-0 bottom-0 flex flex-col justify-between text-[10px] text-gray-500 py-2">
-                                <span>1</span>
-                                <span>0.75</span>
-                                <span>0.5</span>
-                                <span>0.25</span>
+                                <span>{Math.round(maxReg)}</span>
+                                <span>{Math.round(maxReg * 0.75)}</span>
+                                <span>{Math.round(maxReg * 0.5)}</span>
+                                <span>{Math.round(maxReg * 0.25)}</span>
                                 <span>0</span>
                             </div>
 
                             {/* Chart Bars */}
-                            {events.slice(0, 5).map(event => {
-                                // Mock capacities if 0 to show something on chart
-                                const totalReg = registrations.filter(r => r.eventId === event.id).length;
-                                const attended = attendance.filter(a => a.eventId === event.id).length;
-                                
-                                // Calculate height percentages (mocking max to 1 or higher based on relative size)
-                                const maxScale = Math.max(1, totalReg);
-                                const regHeight = totalReg === 0 ? 0 : (totalReg / maxScale) * 100;
-                                const attHeight = totalReg === 0 ? 0 : (attended / maxScale) * 100;
+                            {chartEvents.map(({ event, totalReg, attended }) => {
+                                // Calculate height percentages (relative to maxReg)
+                                const regHeight = (totalReg / maxReg) * 100;
+                                const attHeight = (attended / maxReg) * 100;
 
                                 return (
                                     <div key={event.id} className="flex-1 flex items-end justify-center gap-1 group relative h-full">
@@ -170,8 +192,8 @@ const AdminDashboard = () => {
                                         return (
                                             <tr key={reg.id} className="border-b border-white/5 last:border-0 hover:bg-white/5 transition-colors">
                                                 <td className="px-6 py-4">
-                                                    <div className="font-medium text-white">Alex Johnson</div>
-                                                    <div className="text-xs text-gray-500">student@campus.edu</div>
+                                                    <div className="font-medium text-white">{reg.studentName || 'Student'}</div>
+                                                    <div className="text-xs text-gray-500">{reg.studentEmail || 'student@campus.edu'}</div>
                                                 </td>
                                                 <td className="px-6 py-4 text-gray-300">{reg.eventTitle}</td>
                                                 <td className="px-6 py-4 font-mono text-xs">{reg.registrationId}</td>

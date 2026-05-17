@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import { Star, MessageSquare, Search, Filter, Trash2 } from 'lucide-react';
 import { useEvents } from '../../context/EventContext';
+import { seedData } from '../../data/seedData';
 
 export default function FeedbackAdmin() {
     const { events } = useEvents();
@@ -9,8 +10,15 @@ export default function FeedbackAdmin() {
     const [filterEvent, setFilterEvent] = useState('All');
 
     useEffect(() => {
-        const saved = JSON.parse(localStorage.getItem('feedbacks') || '[]');
-        setFeedbacks(saved);
+        const saved = localStorage.getItem('feedbacks');
+        if (saved) {
+            const parsed = JSON.parse(saved);
+            if (parsed.length > 0) {
+                setFeedbacks(parsed);
+                return;
+            }
+        }
+        setFeedbacks(seedData.feedbacks);
     }, []);
 
     const handleDelete = (id) => {

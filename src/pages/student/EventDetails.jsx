@@ -2,7 +2,7 @@ import { useParams, Link } from 'react-router-dom';
 import { useState, useEffect } from 'react';
 import { ArrowLeft, Calendar, MapPin, Users, Send, Trash2, Clock, Bookmark, Download, Award, Star } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
-import { mockEvents } from '../../data/mockEvents';
+import { useEvents } from '../../context/EventContext';
 import { useNotifications } from '../../context/NotificationContext';
 import { useRegistration } from '../../context/RegistrationContext';
 import { useBookmarks } from '../../context/BookmarkContext';
@@ -11,8 +11,9 @@ import { useAttendance } from '../../context/AttendanceContext';
 export default function EventDetails() {
     const { id } = useParams();
     const { user } = useAuth();
+    const { events } = useEvents();
     const { addNotification } = useNotifications();
-    const { registrations, isRegistered, registerForEvent, unregisterFromEvent } = useRegistration();
+    const { registrations, allRegistrations, isRegistered, registerForEvent, unregisterFromEvent } = useRegistration();
     const { isBookmarked, toggleBookmark } = useBookmarks();
     const { attendance } = useAttendance();
 
@@ -27,18 +28,19 @@ export default function EventDetails() {
     const [feedbackSubmitted, setFeedbackSubmitted] = useState(false);
 
     useEffect(() => {
-        const foundEvent = mockEvents.find(e => e.id.toString() === id);
+        const foundEvent = events.find(e => e.id.toString() === id);
         if (foundEvent) setEvent(foundEvent);
 
-        // Check if feedback already submitted
-        const saved = localStorage.getItem(`feedback_${id}`);
+        // Check if feedback already submitted for this user
+        const saved = localStorage.getItem(`feedback_${user?.id}_${id}`);
         if (saved) setFeedbackSubmitted(true);
-    }, [id]);
+    }, [id, user, events]);
 
     if (!event) return <div className="text-white text-center py-20 text-2xl">Event not found</div>;
 
     // Live registration count
-    const registeredCount = registrations.filter(r => r.eventId === event.id).length;
+    const newRegistrationsCount = allRegistrations.filter(r => r.eventId === event.id).length;
+    const registeredCount = event.registered + newRegistrationsCount;
     const totalCapacity = event.capacity || (event.registered + event.spotsLeft);
     const spotsLeft = Math.max(0, totalCapacity - registeredCount);
     const isFull = spotsLeft === 0;
@@ -95,13 +97,14 @@ export default function EventDetails() {
             rating: feedbackRating,
             comment: feedbackText,
             studentName: user?.name || 'Student',
+            userId: user?.id,
             date: new Date().toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' })
         };
 
         // Save to localStorage for both student and admin views
         const existing = JSON.parse(localStorage.getItem('feedbacks') || '[]');
         localStorage.setItem('feedbacks', JSON.stringify([feedbackData, ...existing]));
-        localStorage.setItem(`feedback_${event.id}`, 'true');
+        localStorage.setItem(`feedback_${user?.id}_${event.id}`, 'true');
 
         addNotification(`⭐ Thank you for your feedback on "${event.title}"!`);
         setFeedbackSubmitted(true);

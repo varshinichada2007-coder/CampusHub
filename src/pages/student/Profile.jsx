@@ -3,10 +3,10 @@ import { Mail, Phone, Book, Edit, Save, X, Trash2, Plus } from 'lucide-react';
 
 const Profile = () => {
     const [isEditing, setIsEditing] = useState(false);
-    
+
     // Initial profile data
     const [profile, setProfile] = useState({
-        name: "Alex Johnson",
+        name: "Varshini Chada",
         department: "Computer Science",
         year: "3rd Year",
         role: "Student",
@@ -18,8 +18,8 @@ const Profile = () => {
             skills: 3
         },
         personalInfo: {
-            email: "student@campus.edu",
-            phone: "+1-555-0101",
+            email: "varshinichada2007@gmail.com",
+            phone: "9652383330",
             bio: "Computer Science student passionate about AI and technology."
         },
         skills: ["Python", "Machine Learning", "Web Development"],
@@ -76,21 +76,21 @@ const Profile = () => {
     return (
         <div className="min-h-screen bg-[#0a0a0f] text-white p-6 md:p-8">
             <div className="max-w-4xl mx-auto space-y-6">
-                
+
                 {/* Hero Section */}
                 <div className="bg-gradient-to-br from-[#1a1130] to-[#120b22] rounded-3xl p-6 md:p-8 border border-white/5 relative shadow-2xl">
-                    
+
                     {/* Action Buttons */}
                     <div className="absolute top-6 right-6 flex gap-2">
                         {isEditing ? (
                             <>
-                                <button 
+                                <button
                                     onClick={saveProfile}
                                     className="bg-emerald-600 hover:bg-emerald-500 text-white px-4 py-2 rounded-xl text-sm font-semibold transition-colors flex items-center gap-2"
                                 >
                                     <Save size={16} /> Save
                                 </button>
-                                <button 
+                                <button
                                     onClick={cancelEditing}
                                     className="bg-white/10 hover:bg-white/20 text-white w-10 h-10 rounded-xl flex items-center justify-center transition-colors"
                                 >
@@ -98,7 +98,7 @@ const Profile = () => {
                                 </button>
                             </>
                         ) : (
-                            <button 
+                            <button
                                 onClick={startEditing}
                                 className="bg-white/10 hover:bg-white/20 text-white px-4 py-2 rounded-xl text-sm font-semibold transition-colors flex items-center gap-2"
                             >
@@ -108,10 +108,10 @@ const Profile = () => {
                     </div>
 
                     <div className="flex flex-col md:flex-row items-center md:items-start gap-6">
-                        <img 
-                            src={currentData.avatar} 
-                            alt={currentData.name} 
-                            className="w-24 h-24 md:w-32 md:h-32 rounded-3xl object-cover border-4 border-violet-500/30" 
+                        <img
+                            src={currentData.avatar}
+                            alt={currentData.name}
+                            className="w-24 h-24 md:w-32 md:h-32 rounded-3xl object-cover border-4 border-violet-500/30"
                         />
                         <div className="text-center md:text-left mt-2 md:mt-4">
                             <h1 className="text-3xl font-bold mb-1">{currentData.name}</h1>
@@ -147,12 +147,12 @@ const Profile = () => {
 
                 {/* Content Grid */}
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-                    
+
                     {/* Left Column - Personal Info */}
                     <div className="md:col-span-1 space-y-6">
                         <div className="bg-[#16161f] rounded-3xl p-6 border border-white/5">
                             <h2 className="text-lg font-bold mb-6">Personal Info</h2>
-                            
+
                             <div className="space-y-4">
                                 <div>
                                     <label className="text-xs text-gray-500 block mb-1">Email</label>
@@ -161,16 +161,16 @@ const Profile = () => {
                                         {currentData.personalInfo.email}
                                     </div>
                                 </div>
-                                
+
                                 <div>
                                     <label className="text-xs text-gray-500 block mb-1">Phone</label>
                                     {isEditing ? (
                                         <div className="flex items-center gap-2">
                                             <Phone size={14} className="text-gray-500" />
-                                            <input 
-                                                type="text" 
+                                            <input
+                                                type="text"
                                                 value={editData.personalInfo.phone}
-                                                onChange={(e) => setEditData({...editData, personalInfo: {...editData.personalInfo, phone: e.target.value}})}
+                                                onChange={(e) => setEditData({ ...editData, personalInfo: { ...editData.personalInfo, phone: e.target.value } })}
                                                 className="bg-white/5 border border-white/10 rounded-lg px-3 py-1.5 text-sm w-full focus:outline-none focus:border-violet-500 text-white"
                                             />
                                         </div>
@@ -193,9 +193,9 @@ const Profile = () => {
                                 <div>
                                     <label className="text-xs text-gray-500 block mb-1">Bio</label>
                                     {isEditing ? (
-                                        <textarea 
+                                        <textarea
                                             value={editData.personalInfo.bio}
-                                            onChange={(e) => setEditData({...editData, personalInfo: {...editData.personalInfo, bio: e.target.value}})}
+                                            onChange={(e) => setEditData({ ...editData, personalInfo: { ...editData.personalInfo, bio: e.target.value } })}
                                             className="bg-white/5 border border-white/10 rounded-lg px-3 py-2 text-sm w-full h-24 focus:outline-none focus:border-violet-500 text-white resize-none"
                                         />
                                     ) : (
@@ -210,7 +210,7 @@ const Profile = () => {
 
                     {/* Right Column - Skills & Clubs */}
                     <div className="md:col-span-2 space-y-6">
-                        
+
                         {/* Skills Section */}
                         <div className="bg-[#16161f] rounded-3xl p-6 border border-white/5">
                             <h2 className="text-lg font-bold mb-6">Skills</h2>
@@ -232,15 +232,15 @@ const Profile = () => {
 
                             {isEditing && (
                                 <div className="flex items-center gap-2 mt-4">
-                                    <input 
-                                        type="text" 
+                                    <input
+                                        type="text"
                                         placeholder="Add skill..."
                                         value={newSkill}
                                         onChange={(e) => setNewSkill(e.target.value)}
                                         onKeyDown={(e) => e.key === 'Enter' && handleAddSkill()}
                                         className="bg-white/5 border border-white/10 rounded-xl px-4 py-2 text-sm flex-1 focus:outline-none focus:border-violet-500 text-white"
                                     />
-                                    <button 
+                                    <button
                                         onClick={handleAddSkill}
                                         className="bg-violet-600 hover:bg-violet-500 text-white w-9 h-9 rounded-xl flex items-center justify-center transition-colors shrink-0"
                                     >
@@ -274,15 +274,15 @@ const Profile = () => {
 
                             {isEditing && (
                                 <div className="flex items-center gap-2 mt-4">
-                                    <input 
-                                        type="text" 
+                                    <input
+                                        type="text"
                                         placeholder="Add club..."
                                         value={newClub}
                                         onChange={(e) => setNewClub(e.target.value)}
                                         onKeyDown={(e) => e.key === 'Enter' && handleAddClub()}
                                         className="bg-white/5 border border-white/10 rounded-xl px-4 py-2 text-sm flex-1 focus:outline-none focus:border-violet-500 text-white"
                                     />
-                                    <button 
+                                    <button
                                         onClick={handleAddClub}
                                         className="bg-violet-600 hover:bg-violet-500 text-white w-9 h-9 rounded-xl flex items-center justify-center transition-colors shrink-0"
                                     >

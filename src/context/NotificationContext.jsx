@@ -1,22 +1,37 @@
 import { createContext, useContext, useState, useEffect } from 'react';
+import { useAuth } from './AuthContext';
 
 const NotificationContext = createContext();
 
 export const NotificationProvider = ({ children }) => {
+    const { user } = useAuth();
+    const notifKey = user ? `notifications_${user.id}` : 'notifications';
+
     // Initialize from localStorage or fallback to default
     const [notifications, setNotifications] = useState(() => {
-        const saved = localStorage.getItem('notifications');
+        const saved = localStorage.getItem(notifKey);
         if (saved) return JSON.parse(saved);
         return [
-            { id: 1, message: "Hackathon registration is now open!", time: "2h ago", read: false },
-            { id: 2, message: "Your attendance for AI Summit has been marked", time: "Yesterday", read: true }
+            { id: 1, message: "Welcome to SmartCampus!", time: "Just now", read: false }
         ];
     });
 
+    // Re-sync when user changes
+    useEffect(() => {
+        const saved = localStorage.getItem(notifKey);
+        if (saved) {
+            setNotifications(JSON.parse(saved));
+        } else {
+            setNotifications([
+                { id: 1, message: "Welcome to SmartCampus!", time: "Just now", read: false }
+            ]);
+        }
+    }, [notifKey]);
+
     // Save to localStorage whenever notifications change
     useEffect(() => {
-        localStorage.setItem('notifications', JSON.stringify(notifications));
-    }, [notifications]);
+        localStorage.setItem(notifKey, JSON.stringify(notifications));
+    }, [notifications, notifKey]);
 
     const markAsRead = (id) => {
         setNotifications(notifications.map(n => n.id === id ? { ...n, read: true } : n));

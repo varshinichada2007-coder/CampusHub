@@ -9,7 +9,7 @@ export default function MyFeedback() {
     useEffect(() => {
         const all = JSON.parse(localStorage.getItem('feedbacks') || '[]');
         // Show only feedbacks submitted by this student
-        const mine = all.filter(f => f.studentName === (user?.name || 'Student'));
+        const mine = all.filter(f => f.userId === user?.id);
         setFeedbacks(mine);
     }, [user]);
 

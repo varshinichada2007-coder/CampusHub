@@ -1,28 +1,41 @@
 import { createContext, useContext, useState, useEffect } from 'react';
 import { useNotifications } from './NotificationContext';
+import { useAuth } from './AuthContext';
 
 const ClubContext = createContext();
 
 export const ClubProvider = ({ children }) => {
     const { addNotification } = useNotifications();
+    const { user } = useAuth();
+    
+    const reqKey = user ? `requested_clubs_${user.id}` : 'requested_clubs';
+    const joinKey = user ? `joined_clubs_${user.id}` : 'joined_clubs';
 
     const [requestedClubs, setRequestedClubs] = useState(() => {
-        const saved = localStorage.getItem('requested_clubs');
+        const saved = localStorage.getItem(reqKey);
         return saved ? JSON.parse(saved) : [];
     });
 
     const [joinedClubs, setJoinedClubs] = useState(() => {
-        const saved = localStorage.getItem('joined_clubs');
+        const saved = localStorage.getItem(joinKey);
         return saved ? JSON.parse(saved) : [];
     });
 
     useEffect(() => {
-        localStorage.setItem('requested_clubs', JSON.stringify(requestedClubs));
-    }, [requestedClubs]);
+        const savedReq = localStorage.getItem(reqKey);
+        setRequestedClubs(savedReq ? JSON.parse(savedReq) : []);
+        
+        const savedJoin = localStorage.getItem(joinKey);
+        setJoinedClubs(savedJoin ? JSON.parse(savedJoin) : []);
+    }, [reqKey, joinKey]);
 
     useEffect(() => {
-        localStorage.setItem('joined_clubs', JSON.stringify(joinedClubs));
-    }, [joinedClubs]);
+        localStorage.setItem(reqKey, JSON.stringify(requestedClubs));
+    }, [requestedClubs, reqKey]);
+
+    useEffect(() => {
+        localStorage.setItem(joinKey, JSON.stringify(joinedClubs));
+    }, [joinedClubs, joinKey]);
 
     const requestJoinClub = (club, studentName = 'A student') => {
         if (!requestedClubs.includes(club.id) && !joinedClubs.includes(club.id)) {

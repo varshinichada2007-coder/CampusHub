@@ -8,6 +8,7 @@ export default function Login() {
     const [formData, setFormData] = useState({
         email: '',
         password: '',
+        passkey: '',
         role: 'student'
     });
     const [showPassword, setShowPassword] = useState(false);
@@ -25,6 +26,12 @@ export default function Login() {
         // Simulate real authentication (you can connect to real backend later)
         setTimeout(() => {
             if (formData.email && formData.password) {
+                if (formData.role === 'admin' && formData.passkey !== 'Admin@1234') {
+                    setError("Invalid Admin Passkey");
+                    setLoading(false);
+                    return;
+                }
+
                 const userData = {
                     id: Date.now().toString(),
                     name: formData.email.split('@')[0].charAt(0).toUpperCase() + formData.email.split('@')[0].slice(1),
@@ -71,7 +78,7 @@ export default function Login() {
                             required
                             value={formData.email}
                             onChange={(e) => setFormData({ ...formData, email: e.target.value })}
-                            className="w-full bg-black border border-white/10 rounded-2xl px-5 py-4 focus:border-violet-500 outline-none"
+                            className="w-full bg-black text-white border border-white/10 rounded-2xl px-5 py-4 focus:border-violet-500 outline-none"
                             placeholder="alex@campus.edu"
                         />
                     </div>
@@ -84,7 +91,7 @@ export default function Login() {
                                 required
                                 value={formData.password}
                                 onChange={(e) => setFormData({ ...formData, password: e.target.value })}
-                                className="w-full bg-black border border-white/10 rounded-2xl px-5 py-4 focus:border-violet-500 outline-none"
+                                className="w-full bg-black text-white border border-white/10 rounded-2xl px-5 py-4 focus:border-violet-500 outline-none"
                                 placeholder="••••••••"
                             />
                             <button
@@ -117,6 +124,24 @@ export default function Login() {
                             </button>
                         </div>
                     </div>
+
+                    {/* Admin Passkey */}
+                    {formData.role === 'admin' && (
+                        <motion.div
+                            initial={{ opacity: 0, height: 0 }}
+                            animate={{ opacity: 1, height: 'auto' }}
+                        >
+                            <label className="block text-sm text-gray-400 mb-2">ADMIN PASSKEY</label>
+                            <input
+                                type="password"
+                                required
+                                value={formData.passkey}
+                                onChange={(e) => setFormData({ ...formData, passkey: e.target.value })}
+                                className="w-full bg-black text-white border border-white/10 rounded-2xl px-5 py-4 focus:border-violet-500 outline-none"
+                                placeholder="Enter Admin Passkey"
+                            />
+                        </motion.div>
+                    )}
 
                     {error && <p className="text-red-500 text-center text-sm">{error}</p>}
 

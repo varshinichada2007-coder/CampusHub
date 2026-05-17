@@ -3,7 +3,8 @@ import { motion } from 'framer-motion';
 import { Search, Clock, MapPin, Users } from 'lucide-react';
 import { useEffect, useRef } from 'react';
 import { Link } from 'react-router-dom';
-import { mockEvents } from '../../data/mockEvents';
+import { useEvents } from '../../context/EventContext';
+import { useRegistration } from '../../context/RegistrationContext';
 
 export default function Events() {
     const [searchTerm, setSearchTerm] = useState('');
@@ -12,11 +13,22 @@ export default function Events() {
 
     const filters = ['All Events', 'Technical', 'Cultural', 'Sports', 'Workshops', 'Social', 'Academic'];
 
-    // 12 Events for better filtering
-    const events = mockEvents;
+    const { events } = useEvents();
+    const { allRegistrations } = useRegistration();
 
-    const filteredEvents = events.filter(event => {
-        const matchesSearch = event.title.toLowerCase().includes(searchTerm.toLowerCase());
+    const mappedEvents = events.map(event => {
+        const newRegistrationsCount = allRegistrations ? allRegistrations.filter(r => r.eventId === event.id).length : 0;
+        const registeredCount = (event.registered || 0) + newRegistrationsCount;
+        const totalCapacity = event.totalSeats || event.capacity || (registeredCount + (event.spotsLeft || 50));
+        return {
+            ...event,
+            registered: registeredCount,
+            spotsLeft: Math.max(0, totalCapacity - registeredCount)
+        };
+    });
+
+    const filteredEvents = mappedEvents.filter(event => {
+        const matchesSearch = event.title?.toLowerCase().includes(searchTerm.toLowerCase()) || false;
         const matchesFilter = activeFilter === 'All Events' || event.category === activeFilter;
         return matchesSearch && matchesFilter;
     });

@@ -159,8 +159,9 @@ function ViewModal({ event, totalReg, onClose }) {
         return 'bg-white/10 text-white border-white/20';
     };
 
-    const spotsLeft = Math.max(0, (event.capacity || 100) - totalReg);
-    const pct = Math.min(100, (totalReg / (event.capacity || 100)) * 100);
+    const totalCapacity = event.capacity || event.totalSeats || 100;
+    const spotsLeft = Math.max(0, totalCapacity - totalReg);
+    const pct = Math.min(100, (totalReg / totalCapacity) * 100);
 
     return (
         <div className="fixed inset-0 bg-black/70 backdrop-blur-sm z-[10000] flex items-center justify-center p-4" onClick={onClose}>
@@ -277,7 +278,7 @@ export default function ManageEvents() {
             {viewingEvent && (
                 <ViewModal
                     event={viewingEvent}
-                    totalReg={registrations.filter(r => r.eventId === viewingEvent.id).length}
+                    totalReg={(viewingEvent.registered || 0) + registrations.filter(r => r.eventId === viewingEvent.id).length}
                     onClose={() => setViewingEvent(null)}
                 />
             )}
@@ -308,8 +309,9 @@ export default function ManageEvents() {
             {/* Event List */}
             <div className="space-y-4">
                 {filteredEvents.map(event => {
-                    const totalReg = registrations.filter(r => r.eventId === event.id).length;
-                    const spotsLeft = Math.max(0, (event.capacity || 100) - totalReg);
+                    const totalReg = (event.registered || 0) + registrations.filter(r => r.eventId === event.id).length;
+                    const totalCapacity = event.capacity || event.totalSeats || 100;
+                    const spotsLeft = Math.max(0, totalCapacity - totalReg);
 
                     return (
                         <div key={event.id} className="bg-[#16161f] border border-white/5 hover:border-white/10 transition-colors rounded-2xl p-5">
@@ -334,7 +336,7 @@ export default function ManageEvents() {
                                         {[event.category, event.club, event.date, event.location].filter(Boolean).join(' • ')}
                                     </p>
                                     <div className="flex flex-wrap items-center gap-4 text-xs text-gray-500">
-                                        <span className="flex items-center gap-1.5"><Users size={13} /> {totalReg} / {event.capacity || 100} registered</span>
+                                        <span className="flex items-center gap-1.5"><Users size={13} /> {totalReg} / {totalCapacity} registered</span>
                                         <span className="flex items-center gap-1.5"><Clock size={13} /> {event.time || 'TBD'}</span>
                                         <span className={spotsLeft === 0 ? 'text-red-400 font-medium' : 'text-emerald-400'}>
                                             {spotsLeft === 0 ? '🔴 Full' : `${spotsLeft} spots left`}

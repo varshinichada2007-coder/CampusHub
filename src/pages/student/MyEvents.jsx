@@ -1,22 +1,32 @@
 import { useState, useEffect } from 'react';
-import { seedData } from '../../data/seedData';
+import { useRegistration } from '../../context/RegistrationContext';
+import { useEvents } from '../../context/EventContext';
 import QRCodeCard from '../../components/events/QRCodeCard';
 
 export default function MyEvents() {
+    const { registrations } = useRegistration();
+    const { events } = useEvents();
     const [myEvents, setMyEvents] = useState([]);
 
     useEffect(() => {
-        // Simulate registered events
-        setMyEvents([
-            { ...seedData.events[0], registrationId: "REG-987654", status: "Confirmed" },
-            { ...seedData.events[2], registrationId: "REG-123456", status: "Confirmed" }
-        ]);
-    }, []);
+        const enriched = registrations.map(reg => {
+            const eventDetails = events.find(e => e.id === reg.eventId) || {};
+            return {
+                ...reg,
+                title: reg.eventTitle,
+                date: eventDetails.date || reg.date,
+                venue: eventDetails.venue || eventDetails.location || "TBD",
+                category: eventDetails.category || "General",
+                emoji: eventDetails.emoji || (eventDetails.category === "Technical" ? "💻" : "🎭")
+            };
+        });
+        setMyEvents(enriched);
+    }, [registrations, events]);
 
     return (
         <div>
             <h1 className="text-4xl font-bold mb-8">My Events</h1>
-            <p className="text-gray-400 mb-6">2 Registered Events</p>
+            <p className="text-gray-400 mb-6">{myEvents.length} Registered {myEvents.length === 1 ? 'Event' : 'Events'}</p>
 
             <div className="space-y-6">
                 {myEvents.map(event => (
